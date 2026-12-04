@@ -2,9 +2,11 @@ package main
 
 import (
 	"encoding/json"
+	"flag"
 	"fmt"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -29,8 +31,30 @@ type StateJson struct {
 var BaseUrl = "https://portal.uh.cu:8000/api/captiveportal/access/"
 
 func main() {
+
+	login := flag.Bool("login", false, "Log in with your user name and password")
+	logout := flag.Bool("logout", false, "Log out from you current session. If login is specified this is done first")
+
+	flag.Parse()
+
+	if *logout {
+		// Do the logout
+		resp, err := http.Post(BaseUrl+"logoff", "application/x-www-form-urlencoded; charset=UTF-8", strings.NewReader("user=&password="))
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Could not make the request: ", resp)
+			os.Exit(1)
+		}
+		if int(resp.StatusCode/100) != 2 {
+			fmt.Println("Warning: did not receive success (code 2XX): ", resp.Status)
+		}
+	}
+
+	if *login {
+		// Do the login
+	}
+
 	// Check if user is logged in
-	resp, err := http.Get(BaseUrl + "/status")
+	resp, err := http.Get(BaseUrl + "status")
 
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "Could not make the request: ", err)
