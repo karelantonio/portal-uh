@@ -115,16 +115,16 @@ func main() {
 	}
 
 	if outp.ClientState != "AUTHORIZED" {
-		fmt.Println("Usuario no autorizado: ", outp.ClientState)
+		fmt.Println("User is not authorized: ", outp.ClientState)
 
 	} else {
 
-		fmt.Println("Usuario:           ", outp.UserName)
-		fmt.Println("Dirección IP:      ", outp.IPAddress)
-		fmt.Println("Dirección MAC:     ", outp.MACAddress)
-		fmt.Println("Conectado:         ", time.Unix(int64(outp.StartTime), 0).Local().Format("2006-01-02, 15:04:05"))
-		fmt.Println("Último acceso:     ", time.Unix(int64(outp.LastAccessed), 0).Local().Format("2006-01-02, 15:04:05"))
-		fmt.Println("Bytes descargados: ", outp.BytesOut, "bytes,", int64(outp.BytesOut/(1024*1024)), "MiB")
-		fmt.Println("Bytes subidos:     ", outp.BytesIn, "bytes,", int64(outp.BytesIn/(1024*1024)), "MiB")
+		fmt.Println("Username:    ", outp.UserName)
+		fmt.Println("IP Address:  ", outp.IPAddress)
+		fmt.Println("MAC Address: ", outp.MACAddress)
+		fmt.Println("Connected:   ", time.Unix(int64(outp.StartTime), 0).Local().Format("2006-01-02, 15:04:05"))
+		fmt.Println("Last access: ", time.Unix(int64(outp.LastAccessed), 0).Local().Format("2006-01-02, 15:04:05"))
+		fmt.Println("Downloaded:  ", outp.BytesOut, "bytes,", int64(outp.BytesOut/(1024*1024)), "MiB")
+		fmt.Println("Uploaded:    ", outp.BytesIn, "bytes,", int64(outp.BytesIn/(1024*1024)), "MiB")
 	}
 }
