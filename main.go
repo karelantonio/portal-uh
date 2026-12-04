@@ -1,13 +1,18 @@
 package main
 
 import (
+	"bufio"
+	"bytes"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"mime/multipart"
 	"net/http"
 	"os"
 	"strings"
 	"time"
+
+	"golang.org/x/term"
 )
 
 type StateJson struct {
@@ -33,7 +38,7 @@ var BaseUrl = "https://portal.uh.cu:8000/api/captiveportal/access/"
 func main() {
 
 	login := flag.Bool("login", false, "Log in with your user name and password")
-	logout := flag.Bool("logout", false, "Log out from you current session. If login is specified this is done first")
+	logout := flag.Bool("logout", false, "Log out from you current session")
 
 	flag.Parse()
 
@@ -47,10 +52,52 @@ func main() {
 		if int(resp.StatusCode/100) != 2 {
 			fmt.Println("Warning: did not receive success (code 2XX): ", resp.Status)
 		}
+
+		return
 	}
 
 	if *login {
+		// Read the user and password
+		rd := bufio.NewReader(os.Stdin)
+
+		fmt.Println("Type your username:")
+		user, err := rd.ReadString('\n')
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Could not read username: ", err)
+			os.Exit(1)
+		}
+		user = strings.Trim(user, " \r\n")
+
+		fmt.Println("Type your password (hidden):")
+		passw, err := term.ReadPassword(int(os.Stdin.Fd()))
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Could not read password: ", err)
+			os.Exit(1)
+		}
+
 		// Do the login
+		var buf bytes.Buffer
+		wr := multipart.NewWriter(&buf)
+		wr.WriteField("user", user)
+		wr.WriteField("password", string(passw))
+
+		if err := wr.Close(); err != nil {
+			fmt.Fprintln(os.Stderr, "Coult not create form for sending to the server: ", err)
+			os.Exit(1)
+		}
+
+		req, err := http.Post(BaseUrl+"logon", wr.FormDataContentType(), &buf)
+
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Could not make request to the server: ", err)
+			os.Exit(1)
+		}
+
+		if int(req.StatusCode/100) != 2 {
+			fmt.Println("Warning: server replied login with a non-2XX reply: ", req.Status)
+		}
+
+		return
 	}
 
 	// Check if user is logged in
